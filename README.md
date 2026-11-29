@@ -172,3 +172,7 @@ psql -U postgres -f backup.sql
 ## Contributing
 
 See the [contributing guide](https://github.com/mehr-schulferien-de/www.mehr-schulferien.de/blob/master/CONTRIBUTING.md) for more information about setting up your development environment and opening pull requests.
+
+## License
+
+Released under the [MIT License](LICENSE).
