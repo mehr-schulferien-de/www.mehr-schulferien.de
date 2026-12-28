@@ -355,3 +355,83 @@ Same checkpoints as above (Oct 2026, Jan 2027). Additionally check in
 GSC after 2-4 weeks: the legacy season URLs report "Seite mit
 Weiterleitung", the corrected slugs gather impressions, and
 `/feiertage/` pages appear in the page report at all.
+
+## 2026-10-04: Interim GSC reading, 15 days after v4.33.4
+
+Read in the logged-in GSC UI, search type Web, no country or device
+filter. Not the 28-day checkpoint of the September plan (due 17.10.).
+From this entry on the log gives ratios instead of absolute traffic
+numbers, because the repository is public.
+
+**Where the clicks went.** Last 28 days against the same days of 2025:
+clicks -51 %, impressions -58 %, CTR 3 % vs 2.5 %, position 9.9 vs 12.3.
+In the page table (top 1,000 pages of either period) city pages lost 43 %
+of their clicks and school pages 42 %. The pages that lost most did not
+lose rank: Stade -62 % at position 3.8 → 3.0, Cuxhaven -78 % at 5.5 → 5.7.
+Fewer clicks at the same position, not worse rankings.
+
+**Season queries are answered on the results page.** Queries that reach
+city pages (top 1,000 for the filter `/ferien/d/stadt/`), CTR by position:
+
+| Position | "ferien/schulferien <city>" | "herbstferien <city>" |
+|---|---:|---:|
+| 1-3 | 9.3 % | 4.4 % |
+| 3-6 | 3.9 % | 0.6 % |
+| 6-10 | 1.2 % | 0.4 % |
+
+One results page checked by hand, "herbstferien bielefeld 2026": an AI
+overview states the dates, our city page is the third organic result. One
+sample, so a hypothesis: it fits the table, it does not prove the cause.
+
+**"herbstferien 2026"**: position 4.0, no click. 94 % of the impressions
+fall on `/herbstferien/rheinland-pfalz/2026`, under 1 % on the national
+page `/herbstferien/2026`. The September review saw the same pattern.
+
+**Did the September release hurt city pages?** No sign of it. City
+clicks, 21.09.-01.10. against 07.09.-17.09.: +6.5 %. The same weekdays in
+2025: -1.4 %. Two windows, no control group: a direction, not a
+measurement.
+
+**State pages, first reading.** `/ferien/d/bundesland/`, 20.09.-01.10.:
+position 26.9. Baseline 20.08.-16.09.: 50.4. Baden-Württemberg's evergreen
+page moved from 45.6 to 13.7, NRW from 57.4 to 48.1. Twelve days against
+28: wait for 17.10.
+
+**Found that day, shipped 2026-12-28 (v4.34.4):** the meta description of
+season pages said "Nur noch 1 Tage", and on the last day of a vacation
+season and state pages said "laufen noch 0 Tage".
+
+**Candidate for after the checkpoint:** city titles read "Schulferien
+Bielefeld 26/27 (Nordrhein-Westfalen)". Test a title with the full years
+on half of the cities and compare the two halves in GSC; changing all of
+them at once cannot be told apart from the season.
+
+## 2026-12-28: Twelve-month reading and the misplaced NRW schools
+
+GSC, search type Web, last 3 months against the same months a year before,
+unless stated otherwise.
+
+**Clicks fell, positions did not.** Clicks -38 %, impressions -28 %, CTR
+2.6 % vs 3.1 %, position 10.7 vs 11.0. In the page table city pages lost
+49 % of their clicks and school pages 21 %. Stade: CTR 15 % → 4.9 % while
+the position improved from 4.2 to 3.7. This fits the October hypothesis
+about answers on the results page and still does not prove it.
+
+**The printable state calendars work.** `/bundesland/<state>/<year>/download`
+exists since v4.34.0 and brings most of the clicks of the state family.
+"schulferien berlin 2027 pdf" is at 6.4, "schulferien niedersachsen 2027
+pdf kostenlos" at 4.1. Next step: link them more visibly from state and
+city pages.
+
+**272 NRW schools showed another state's holidays.** The import looked
+cities up by name alone, so schools in Münster, Hamm, Oberhausen, Marl and
+18 more places hung below a namesake in Bayern, Rheinland-Pfalz or
+elsewhere. A migration in v4.34.4 moves them by postal code; their URLs do
+not change. No ranking effect is claimed. City slugs stay as they are:
+`/stadt/muenster-by-1` is the Westphalian city and has the rankings.
+
+**Index report.** "Blocked by robots.txt" rose from 62,973 (14.09.) to
+211,905 URLs, and 12,331 are indexed although blocked. The examples are
+school PDFs, letter pages, vCards and API links, no landing pages.
+"Crawled - currently not indexed" fell from 45,158 to 18,960. No ranking
+damage visible, low priority.
