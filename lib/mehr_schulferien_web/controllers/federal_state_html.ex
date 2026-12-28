@@ -10,6 +10,7 @@ defmodule MehrSchulferienWeb.FederalStateHTML do
     endpoint: MehrSchulferienWeb.Endpoint,
     router: MehrSchulferienWeb.Router
 
+  alias MehrSchulferienWeb.VacationHelpers
   alias MehrSchulferienWeb.ViewHelpers
 
   # Import shared components for unified design
@@ -59,14 +60,12 @@ defmodule MehrSchulferienWeb.FederalStateHTML do
 
     cond do
       current_vacation ->
-        days_left = Date.diff(current_vacation.ends_on, today)
-
-        "🎉 Die #{vacation_display_name(current_vacation)} in #{state_name} laufen noch #{days_text(days_left)}! Alle Schulferien #{year}: Termine, Kalender, iCal-Export & Brückentage."
+        "🎉 Die #{vacation_display_name(current_vacation)} in #{state_name} #{VacationHelpers.remaining_text(current_vacation, today)} Alle Schulferien #{year}: Termine, Kalender, iCal-Export & Brückentage."
 
       next_vacation && Date.diff(next_vacation.starts_on, today) <= 30 ->
         days_until = Date.diff(next_vacation.starts_on, today)
 
-        "⏰ Nur noch #{days_text(days_until)} bis zu den #{vacation_display_name(next_vacation)} in #{state_name}! Alle Schulferien #{year} mit Kalender, iCal & Reiseplanung."
+        "⏰ Nur noch #{VacationHelpers.days_text(days_until)} bis zu den #{vacation_display_name(next_vacation)} in #{state_name}! Alle Schulferien #{year} mit Kalender, iCal & Reiseplanung."
 
       true ->
         vacation_summary =
@@ -84,9 +83,6 @@ defmodule MehrSchulferienWeb.FederalStateHTML do
   defp vacation_display_name(period) do
     period.holiday_or_vacation_type.colloquial || period.holiday_or_vacation_type.name
   end
-
-  defp days_text(1), do: "1 Tag"
-  defp days_text(days), do: "#{days} Tage"
 
   def get_vacation_type_days([period]), do: get_period_days(period)
 

@@ -72,6 +72,29 @@ defmodule MehrSchulferienWeb.VacationHelpers do
   def get_relevant_months(_), do: []
 
   @doc """
+  A number of days as it is said: "1 Tag", "5 Tage".
+  """
+  def days_text(1), do: "1 Tag"
+  def days_text(days), do: "#{days} Tage"
+
+  @doc """
+  What is left of a running vacation, as the end of a sentence about it:
+  "laufen noch 3 Tage!", and "enden heute." on its last day.
+  """
+  def remaining_text(period, today) do
+    case Date.diff(period.ends_on, today) do
+      0 -> "enden heute."
+      days -> "laufen noch #{days_text(days)}!"
+    end
+  end
+
+  # On the last day "enden heute." already names the date.
+  defp end_date_text(%{ends_on: today}, today), do: ""
+
+  defp end_date_text(period, _today),
+    do: " Bis #{DateFormatter.format_date_full(period.ends_on)}."
+
+  @doc """
   Generates dynamic meta description based on vacation proximity
   """
   def dynamic_vacation_description(vacation_name, year, state_name, vacation_period, today) do
@@ -85,15 +108,13 @@ defmodule MehrSchulferienWeb.VacationHelpers do
         # Vacation is ongoing
         Date.compare(today, vacation_period.starts_on) != :lt &&
             Date.compare(today, vacation_period.ends_on) != :gt ->
-          days_left = Date.diff(vacation_period.ends_on, today)
-
-          "🎉 #{vacation_name} #{year} in #{state_name} laufen noch #{days_left} Tage! Bis #{DateFormatter.format_date_full(vacation_period.ends_on)}. Alle Ferientermine mit Kalender & iCal-Export."
+          "🎉 #{vacation_name} #{year} in #{state_name} #{remaining_text(vacation_period, today)}#{end_date_text(vacation_period, today)} Alle Ferientermine mit Kalender & iCal-Export."
 
         # Vacation is upcoming within 30 days
         Date.diff(vacation_period.starts_on, today) in 1..30 ->
           days_until = Date.diff(vacation_period.starts_on, today)
 
-          "⏰ Nur noch #{days_until} Tage bis zu den #{vacation_name}! #{state_name} #{year}: #{date_range} (#{duration} Tage). Jetzt Urlaub planen!"
+          "⏰ Nur noch #{days_text(days_until)} bis zu den #{vacation_name}! #{state_name} #{year}: #{date_range} (#{duration} Tage). Jetzt Urlaub planen!"
 
         # Vacation is upcoming within 60 days
         Date.diff(vacation_period.starts_on, today) in 31..60 ->

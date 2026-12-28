@@ -52,6 +52,21 @@ defmodule MehrSchulferienWeb.FederalStateHTMLTest do
       assert description =~ "Die Sommerferien in Brandenburg laufen noch 1 Tag!"
     end
 
+    test "says that a vacation ends today instead of counting zero days" do
+      period = vacation_period("Sommer", "Sommerferien", ~D[2026-07-04], ~D[2026-08-22])
+
+      description =
+        FederalStateHTML.dynamic_federal_state_description(
+          "Brandenburg",
+          2026,
+          [period],
+          ~D[2026-08-22]
+        )
+
+      assert description =~ "Die Sommerferien in Brandenburg enden heute."
+      refute description =~ "0 Tage"
+    end
+
     test "uses the colloquial vacation name for an upcoming vacation" do
       period = vacation_period("Herbst", "Herbstferien", ~D[2026-10-19], ~D[2026-10-31])
       today = ~D[2026-10-14]
