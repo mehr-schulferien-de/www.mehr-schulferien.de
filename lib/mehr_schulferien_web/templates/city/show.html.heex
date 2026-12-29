@@ -68,6 +68,12 @@
               />
             <% end %>
             <%= if @has_data do %>
+              <MehrSchulferienWeb.CalendarDownloadComponent.federal_state_calendar_box
+                country={@country}
+                federal_state={@federal_state}
+                years={@years_with_data}
+                today={@today}
+              />
               <div class="bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg p-4 mt-4">
                 <div>
                   <div class="text-sm font-medium text-gray-900 dark:text-gray-100 mb-1 flex items-center">
@@ -103,12 +109,6 @@
                   </div>
                 </div>
               </div>
-              <MehrSchulferienWeb.CalendarDownloadComponent.federal_state_calendar_box
-                country={@country}
-                federal_state={@federal_state}
-                years={@years_with_data}
-                today={@today}
-              />
             <% end %>
           </:content>
         </.card>

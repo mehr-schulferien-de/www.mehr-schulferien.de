@@ -153,6 +153,49 @@ defmodule MehrSchulferienWeb.CalendarDownloadControllerTest do
       assert html =~ ~s(href="#{@state_path}/2027/download")
     end
 
+    test "state and city pages name state and year in the link and show a preview",
+         %{conn: conn} do
+      for path <- [@state_path, "#{@state_path}/2027", "/ferien/d/stadt/kassel"] do
+        html = conn |> get("#{path}?#{@today}") |> html_response(200)
+
+        assert calendar_links(html) == ["Schulferien Hessen 2027 als PDF"]
+        assert html =~ ~s(src="#{@state_path}/2027/download/vorschau.svg")
+      end
+    end
+
+    test "the calendar box comes before the iCal download", %{conn: conn} do
+      for path <- [@state_path, "#{@state_path}/2027", "/ferien/d/stadt/kassel"] do
+        html = conn |> get("#{path}?#{@today}") |> html_response(200)
+
+        [before_ical, _] = String.split(html, "iCal Download", parts: 2)
+        assert before_ical =~ ~s(href="#{@state_path}/2027/download")
+      end
+    end
+
+    test "from October on the next year comes first", %{conn: conn} = fixture do
+      vacation(fixture.federal_state, fixture.vacation_type, ~D[2028-07-03], ~D[2028-08-11])
+
+      spring = conn |> get("#{@state_path}?today=01.03.2027") |> html_response(200)
+      autumn = conn |> get("#{@state_path}?today=01.10.2027") |> html_response(200)
+
+      assert calendar_links(spring) ==
+               ["Schulferien Hessen 2027 als PDF", "Schulferien Hessen 2028 als PDF"]
+
+      assert spring =~ ~s(src="#{@state_path}/2027/download/vorschau.svg")
+
+      assert calendar_links(autumn) ==
+               ["Schulferien Hessen 2028 als PDF", "Schulferien Hessen 2027 als PDF"]
+
+      assert autumn =~ ~s(src="#{@state_path}/2028/download/vorschau.svg")
+    end
+
+    test "a state has a preview image", %{conn: conn} do
+      conn = get(conn, "#{@state_path}/2027/download/vorschau.svg?#{@today}")
+
+      assert response(conn, 200) =~ "<svg"
+      assert get_resp_header(conn, "content-type") == ["image/svg+xml"]
+    end
+
     test "the school page links to its own PDFs", %{conn: conn} do
       html = conn |> get("#{@school_path}?#{@today}") |> html_response(200)
 
@@ -192,5 +235,15 @@ defmodule MehrSchulferienWeb.CalendarDownloadControllerTest do
       assert conn |> get("/robots.txt") |> response(200) =~
                "Disallow: /ferien/*/schule/*/download/"
     end
+  end
+
+  # The texts of the links to the download pages, in page order. The preview
+  # image links there too but has no text.
+  defp calendar_links(html) do
+    html
+    |> LazyHTML.from_document()
+    |> LazyHTML.query(~s(a[href$="/download"]))
+    |> Enum.map(&(&1 |> LazyHTML.text() |> String.trim()))
+    |> Enum.reject(&(&1 == ""))
   end
 end

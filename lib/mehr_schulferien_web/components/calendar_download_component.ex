@@ -72,9 +72,15 @@ defmodule MehrSchulferienWeb.CalendarDownloadComponent do
     ~p"/ferien/#{country.slug}/schule/#{school.slug}/#{year}/download/vorschau.svg"
   end
 
+  @doc "Path of the preview image of a federal state's year planner."
+  def federal_state_preview_path(country, federal_state, year) do
+    ~p"/ferien/#{country.slug}/bundesland/#{federal_state.slug}/#{year}/download/vorschau.svg"
+  end
+
   @doc """
   Links to the download pages of a federal state, one per offered year out of
-  `years`, the years the page knows vacations for.
+  `years`, the years the page knows vacations for. The year people print next
+  comes first and is the one the preview shows.
   """
   attr :country, :map, required: true
   attr :federal_state, :map, required: true
@@ -82,21 +88,51 @@ defmodule MehrSchulferienWeb.CalendarDownloadComponent do
   attr :today, Date, required: true
 
   def federal_state_calendar_box(assigns) do
-    assigns = assign(assigns, :years, CalendarPdf.offered_years(assigns.years, assigns.today))
+    offered = CalendarPdf.offered_years(assigns.years, assigns.today)
+    suggested = CalendarPdf.suggested_year(offered, assigns.today)
+
+    assigns =
+      assign(assigns,
+        years: Enum.sort_by(offered, &(&1 != suggested)),
+        suggested: suggested
+      )
 
     ~H"""
     <.calendar_box
       :if={@years != []}
-      text={"Schulferien #{@federal_state.name} als PDF in A3, A4, A5 und im Kreditkartenformat."}
+      highlight
+      text="Alle Ferien und Feiertage auf einem Blatt, kostenlos in A3, A4, A5 und im Kreditkartenformat."
     >
-      <div class="grid grid-cols-2 gap-2">
+      <div class="flex flex-col sm:flex-row gap-4">
         <.link
-          :for={year <- @years}
-          href={download_path(@country, @federal_state, year)}
-          class="flex items-center justify-center px-3 py-2 text-sm font-medium text-gray-700 dark:text-gray-300 bg-white dark:bg-gray-700 hover:bg-gray-100 dark:hover:bg-gray-600 border border-gray-300 dark:border-gray-600 rounded-md transition-colors"
+          href={download_path(@country, @federal_state, @suggested)}
+          class="block sm:w-5/12 shrink-0"
         >
-          PDF {year}
+          <img
+            src={federal_state_preview_path(@country, @federal_state, @suggested)}
+            width="297"
+            height="210"
+            loading="lazy"
+            alt={"Vorschau: Schulferien #{@federal_state.name} #{@suggested} als PDF"}
+            class="w-full h-auto bg-white border border-gray-300 dark:border-gray-600 rounded-sm shadow-md"
+          />
         </.link>
+        <div class="flex-1 min-w-0 space-y-2">
+          <.link
+            :for={year <- @years}
+            href={download_path(@country, @federal_state, year)}
+            class={[
+              "block px-3 py-2 text-sm font-medium rounded-md border transition-colors",
+              if(year == @suggested,
+                do: "text-white bg-blue-600 hover:bg-blue-700 border-blue-600",
+                else:
+                  "text-blue-700 dark:text-blue-300 bg-white dark:bg-blue-900/30 hover:bg-blue-100 dark:hover:bg-blue-900/40 border-blue-300 dark:border-blue-700"
+              )
+            ]}
+          >
+            Schulferien {@federal_state.name} {year} als PDF
+          </.link>
+        </div>
       </div>
     </.calendar_box>
     """
@@ -208,12 +244,17 @@ defmodule MehrSchulferienWeb.CalendarDownloadComponent do
 
   attr :text, :string, required: true
   attr :class, :string, default: nil
+  attr :highlight, :boolean, default: false
   slot :inner_block, required: true
 
   defp calendar_box(assigns) do
     ~H"""
     <div class={[
-      "bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg p-4 mt-4",
+      "border rounded-lg p-4 mt-4",
+      if(@highlight,
+        do: "bg-blue-50 dark:bg-blue-900/20 border-blue-200 dark:border-blue-800",
+        else: "bg-gray-50 dark:bg-gray-800 border-gray-200 dark:border-gray-700"
+      ),
       @class
     ]}>
       <h2 class="text-sm font-medium text-gray-900 dark:text-gray-100 mb-1 flex items-center">

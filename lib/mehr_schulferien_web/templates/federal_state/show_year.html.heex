@@ -35,6 +35,12 @@
                 calendar_months={calendar_months}
               />
               <.partial_data periods={@periods} federal_state={@federal_state} year={@year} />
+              <MehrSchulferienWeb.CalendarDownloadComponent.federal_state_calendar_box
+                country={@country}
+                federal_state={@federal_state}
+                years={[@year]}
+                today={@today}
+              />
               <.last_updated periods={@periods} federal_state={@federal_state} />
               <MehrSchulferienWeb.FerienContentComponent.source_note federal_state={
                 @federal_state
@@ -78,12 +84,6 @@
                   </div>
                 </div>
               </div>
-              <MehrSchulferienWeb.CalendarDownloadComponent.federal_state_calendar_box
-                country={@country}
-                federal_state={@federal_state}
-                years={[@year]}
-                today={@today}
-              />
             <% else %>
               <.no_data
                 conn={@conn}

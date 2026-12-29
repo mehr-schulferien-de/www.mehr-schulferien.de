@@ -435,3 +435,15 @@ not change. No ranking effect is claimed. City slugs stay as they are:
 school PDFs, letter pages, vCards and API links, no landing pages.
 "Crawled - currently not indexed" fell from 45,158 to 18,960. No ranking
 damage visible, low priority.
+
+## 2026-12-29: Printable state calendars linked more visibly (v4.34.5)
+
+The box existed on state, year and city pages, but grey, below the iCal
+download, with "PDF 2027" as link text. It now follows the vacation table,
+shows a preview of the calendar and links as "Schulferien Hessen 2027 als
+PDF". From October on the next year comes first.
+
+**Check around 2027-01-26:** clicks and position of `/download` pages, and
+queries containing "pdf", against the four weeks before. January is the
+season for year calendars, so compare with the state pages as well. The city
+title test starts after that reading.
